@@ -1,0 +1,37 @@
+# Example configuration for LinkedIn connection request agent
+version: 1
+dry_run: true
+default_action: review
+
+parameters:
+  preferred_company: "Acme Corp"
+  blocked_keywords:
+    - "lead generation"
+    - "seo"
+    - "cold outreach"
+  max_distance: 2
+
+rules:
+  - name: accept_same_company
+    description: Accept if the headline mentions the preferred company.
+    priority: 10
+    action: accept
+    when: "contains_all(profile.get('headline', ''), [parameters.get('preferred_company', '')])"
+
+  - name: reject_blocked_keywords
+    description: Reject if the note or message contains salesy keywords.
+    priority: 20
+    action: reject
+    when: "contains_any((profile.get('note') or '') + ' ' + (profile.get('message') or ''), parameters.get('blocked_keywords', []))"
+
+  - name: accept_many_mutual_connections
+    description: Accept if there are enough mutual connections.
+    priority: 30
+    action: accept
+    when: "profile.get('mutual_connections', 0) >= 10"
+
+  - name: ignore_missing_headline
+    description: Ignore if no headline is provided.
+    priority: 40
+    action: ignore
+    when: "not profile.get('headline')"
